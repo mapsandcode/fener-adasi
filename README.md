@@ -4,6 +4,8 @@
 
 Gün batımında küçük bir Ege adası, on yıldır sönük bir deniz feneri ve denizde bekleyen beş tekne. Torun Elif ya da Kerem olarak adaya çıkarsın, dedenin mektuplarını izlersin, dört bulmacayı çözüp üç merceği bulursun. Feneri yakıp ışığıyla beş tekneyi limana getirince kazanırsın. Yol boyunca kedi Pamuk yanındadır. Korku da süre sınırı da yok.
 
+**Oyna: [fener-adasi.vercel.app](https://fener-adasi.vercel.app)**
+
 İnternetsiz oynamak için bu klasördeki `OYNA.html` dosyasına çift tıkla.
 
 ## Kontroller
