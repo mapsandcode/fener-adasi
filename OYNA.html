@@ -956,11 +956,12 @@ const etekTik=(()=>{const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3
    zemin=(P,k)=>{const z=P[k+2];if(P[k+1]>.30)return;const h=(yerY?yerY(P[k],z):z<.30?0:-9)+.008;if(P[k+1]<h)P[k+1]=h};
   /* her yönde en az sarkma: uyluk o yöne ne kadar kalkıyorsa kumaş ancak o kadar yükselir */
   for(let i=0;i<M;i++){let fi=.72;for(const s of'LR'){a.subVectors(gp['al'+s],gp['ba'+s]);const l=a.length(),t=(a.x*ox[i]+a.z*oz[i])/l;if(t>0)fi=Math.max(fi,Math.atan2(t,-a.y/l)+.34)}al[i]=Math.cos(Math.min(fi,1.75))}
+  if(dt<.0008&&!sicra)return;/* sıfır süren kare: kumaş yerinde kalır */
   if(sicra){kap0.set(kap);x.set(g);for(let i=M;i<n;i++)carp(x,i*3,ox[i%M],oz[i%M],1,.015*S);y.set(x)}
-  const alt=sicra?26:Math.max(1,Math.min(4,Math.ceil(dt/.0125))),h=sicra?.012:dt/alt;E.ilk=false;
-  for(let it=1;it<=alt;it++){const f=it/alt;
+  const alt=sicra?26:Math.max(1,Math.min(4,Math.ceil(dt/.0125))),h=sicra?.012:dt/alt,ho=sicra?1:clamp(h/E.h,.3,3);E.h=h;E.ilk=false;/* ho: kare hızı değişince hız korunur */
+  for(let it=1;it<=alt;it++){const f=it/alt,hk=it>1?1:ho;
    for(let i=0;i<M;i++){const k=i*3;x[k]=g[k];x[k+1]=g[k+1];x[k+2]=g[k+2]}
-   for(let r=1;r<N;r++){const w=r/(N-1),ks=mix(620,58,Math.pow(w,.6)),so=Math.exp(-mix(16,5.2,w)*h),hv=2.6*w;for(let i=0;i<M;i++){const k=(r*M+i)*3,X=x[k],Y=x[k+1],Z=x[k+2];let vx=(X-y[k])*so,vy=(Y-y[k+1])*so,vz=(Z-y[k+2])*so;
+   for(let r=1;r<N;r++){const w=r/(N-1),ks=mix(620,58,Math.pow(w,.6)),so=Math.exp(-mix(16,5.2,w)*h)*hk,hv=2.6*w;for(let i=0;i<M;i++){const k=(r*M+i)*3,X=x[k],Y=x[k+1],Z=x[k+2];let vx=(X-y[k])*so,vy=(Y-y[k+1])*so,vz=(Z-y[k+2])*so;
      /* rüzgâr, koşunun havası, dönüşün ve hızlanmanın geri bırakması */
      const hx=rx-(vx/h)*.25,hz=rzz-v-(vz/h)*.25,yo=Math.abs(hx*ox[i]+hz*oz[i])/(Math.hypot(hx,hz)+.3),d=hv*(.35+.65*yo);y[k]=X;y[k+1]=Y;y[k+2]=Z;x[k]=X+vx+((g[k]-X)*ks+hx*d)*h*h-wy*Z*h*.42*w;x[k+1]=Y+vy+((g[k+1]-Y)*ks+(v*.55+.3*rz)*w*Math.max(0,.6-oz[i]))*h*h;x[k+2]=Z+vz+((g[k+2]-Z)*ks+hz*d-iv*.55*w)*h*h+wy*X*h*.42*w}}
    for(let tur=0;tur<3;tur++){
@@ -970,6 +971,7 @@ const etekTik=(()=>{const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3
     for(let r=1;r<N-1;r++)for(let i=0;i<M;i++){const k=(r*M+i)*3,u=k-M*3,d=k+M*3,sa=r>1?.10:0;for(let c=0;c<3;c++){const m=(x[u+c]+x[d+c])*.5-x[k+c];x[k+c]+=m*.20;x[d+c]-=m*.20;x[u+c]-=m*sa}}
     for(let r=2;r<N;r++){const g=sg[r];for(let i=0;i<M;i++){const k=(r*M+i)*3,u=(r*M+(i+M-1)%M)*3,d=(r*M+(i+1)%M)*3,mx=(x[u]+x[d])*.5+ox[i]*g-x[k],my=(x[u+1]+x[d+1])*.5-x[k+1],mz=(x[u+2]+x[d+2])*.5+oz[i]*g-x[k+2];x[k]+=mx*.14;x[k+1]+=my*.14;x[k+2]+=mz*.14}}
     for(let r=1;r<N;r++)for(let i=0;i<M;i++){const k=(r*M+i)*3,X=x[k],Y=x[k+1],Z=x[k+2],en=kp.y+(g[i*3+1]-kp.y)-bo[r]*al[i];/* uç savrulsa da yukarı uçuşmaz */if(x[k+1]>en)x[k+1]+=(en-x[k+1])*.8;carp(x,k,ox[i],oz[i],f,.015*S);if(r>1)zemin(x,k);y[k]+=(x[k]-X)*.92;y[k+1]+=(x[k+1]-Y)*.92;y[k+2]+=(x[k+2]-Z)*.92}}}
+  let top=0;for(let k=0;k<n*3;k++)top+=x[k];if(!Number.isFinite(top)){x.set(g);y.set(g);E.ilk=true}/* bozulursa kendini toparlar */
   kap0.set(kap);etekCiz(E)}})();
 function etekCiz(E){const{M,N,x,bu,du,bv,dv,rv,lb,Q,R,S,P,Nr,f,fd,m}=E,{A,B,KAT}=ETEK,NU=M*A;
  /* önce boyuna, sonra enine */
