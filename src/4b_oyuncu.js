@@ -1,13 +1,13 @@
 /* ---------- Oyuncu: torun (kız ya da erkek) ---------- */
 await progress(.93,'Torunlar iskeleye iniyor');
 const KISI={};for(const k of['kiz','erkek']){const K=KISI[k]=kisiPoz.hazir(await kisiYap(k)),m=new Set();K.root.visible=false;K.root.traverse(o=>{if(o.isMesh)m.add(o.material)});K.mats=[...m].map(x=>({x,d:x.depthWrite}));scene.add(K.root)}
-const OY={K:KISI.kiz,yaw:Math.PI-.42,v:0,w:0,px:P.x,pz:P.z,uz:null,oku:0,fener:0,otur:0,dt:0,lt:0,kedi:false,cr:0,el:0,ry:0,ren:true};
+const OY={K:KISI.kiz,yaw:Math.PI-.42,v:0,w:0,px:P.x,pz:P.z,uz:null,oku:0,fener:0,otur:0,dt:0,lt:0,kedi:false,cr:0,el:0,ry:0,ex:0,ez:0,uza:0,ren:true};
 function kisiSec(k){G.kim=k;OY.K=KISI[k];for(const q in KISI)KISI[q].root.visible=q==k;$('kim').textContent='Oyuncu: '+KISI[k].Q.ad;$('kim').hidden=false}
 function oyuncuKur(){Object.assign(OY,{yaw:P.yaw+Math.PI,v:0,w:0,px:P.x,pz:P.z,uz:null,oku:0,otur:0,cr:0});KAM.b=0;KAM.t=1;KAM.y=P.y}
 /* kule basamağının üstü */
 const kule=(x,z)=>{const ph=P.tower+wrap(Math.atan2(x-LX,z-LZ)-(A0+P.tower));return LY+(ph<=0?.05:ph>=TAU*TURN?TOP:(Math.floor(ph/(TAU*TURN)*66)+1)*TOP/66)};
 /* basamak i: -1 zemin, 65 üst kat. ayağın bileği hangi aralıkta durabilir, en yakın uygun yer neresi? */
-const DA=TAU*TURN/66,BAS={ry:0,c:1,n:0,
+const DA=TAU*TURN/66,BAS={ry:0,c:1,n:0,en:.55,
  at(lx,lz){const ax=P.x+lx*this.c+lz*this.n-LX,az=P.z-lx*this.n+lz*this.c-LZ,r=Math.hypot(ax,az);return{r,ph:P.tower+wrap(Math.atan2(ax,az)-(A0+P.tower)),ct:(this.n*az-this.c*ax)/r}},
  h:i=>LY+(i<0?.05:Math.min(66,i+1)*TOP/66),
  ara(K,q,i){return[i<0?-99:(i-.06)*DA+(q.ct>0?.005:.05)/q.r,i>=65?99:(i+.94)*DA-(q.ct>0?K.tb*q.ct+.03:.02-K.hb*q.ct)/q.r]/* tahtalar .06 taşar */},
@@ -23,14 +23,16 @@ function uzanma(o,p,k){const S=OY.K.L/.78,q=yerel(p),al=clamp((.95-q.y)/.75),om=
 function oyuncuTick(dt){const s=OY,Kk=s.K,S=Kk.L/.78,md=paused?back:mode,kul=P.tower!=null;
  const dx=P.x-s.px,dz=P.z-s.pz,d=Math.hypot(dx,dz);let v=d/Math.max(dt,1e-3);if(d>.7)v=0;s.px=P.x;s.pz=P.z;s.v=damp(s.v,v,v>s.v?9:13,dt);if(s.v<.04)s.v=0;
  const o={v:s.v,gul:.22,adim:md=='menu'||md=='sec'?null:adimSes};let ty=s.v>.35&&d>1e-4&&d<.7?Math.atan2(dx,dz):null;
- s.ry=damp(s.ry,P.y+(kul&&P.tower>0&&P.tower<TAU*TURN?.09:0),Math.abs(s.ry-P.y)>1?1e3:18,dt);
+ /* yamaç: zemin düzleminin eğimi bilinir, gövde yokuşu gecikmeden izler; basamak ve kenar düzleme karışmaz */
+ if(kul){s.ex=s.ez=0;s.ry=damp(s.ry,P.y+(P.tower>0&&P.tower<TAU*TURN?.09:0),Math.abs(s.ry-P.y)>1?1e3:18,dt)}
+ else{const h=ground(P.x,P.z),e=(a,b)=>{const p=ground(P.x+a*.4,P.z+b*.4)-h,q=h-ground(P.x-a*.4,P.z-b*.4);return clamp((Math.abs(p-q)>.2?Math.abs(p)<Math.abs(q)?p*2:q*2:p+q)/.8,-.8,.8)},k=d<.7?1:0;s.ex=damp(s.ex,e(1,0),12,dt);s.ez=damp(s.ez,e(0,1),12,dt);const y=(s.ex*dx+s.ez*dz)*k;s.ry=damp(s.ry+y,h,Math.abs(s.ry-h)>1?1e3:16,dt);if(!KAM.b)KAM.y+=y}
  /* bakış: kameranın baktığı yer, seçili nesne ya da kedi */
  const cd=wrap(P.yaw+Math.PI-s.yaw)*57.3;let by=cd*(1-sm(95,150,Math.abs(cd))),bp=P.pitch*57.3*.75+3;s.lt-=dt;if(s.lt<0){s.lt=R(2.5,6);s.kedi=Math.hypot(K.x-P.x,K.z-P.z)<4.5&&R()<.45}
  const bak=p=>{const q=yerel(p),h=Math.hypot(q.x,q.z);by=Math.atan2(q.x,q.z)*57.3;bp=Math.atan2(q.y-Kk.D.boy*.92,Math.max(.15,h))*57.3;if(Math.abs(by)>100){by=0;bp=0}};
  if(md=='play'&&!s.v){if(cur)bak(cur.pos);else if(s.kedi)bak(V(K.x,cat.position.y+.3,K.z))}
- if(md=='pet'){const q=PT;ty=q.ang+Math.PI;if(q.var&&!q.out||q.dz>.3)s.v=0;o.v=s.v;o.diz=q.dz;o.gul=.95;o.dEgil=mix(28,34,q.s)*q.a+18*(1-q.a);o.kd=mix(10,-10,q.s)*q.a;o.kr=mix(-5,10,q.s)*q.a;bak(CT.B.head.getWorldPosition(V()));bp+=6;by*=.9;
+ if(md=='pet'){const q=PT;ty=q.ang+Math.PI;if(q.var&&!q.out||q.dz>.3)s.v=0;o.v=s.v;o.diz=q.dz;o.gul=.95;/* el yetişmezse yetişene kadar biraz daha eğilir */const uz=q.a>.6?Kk.B.elR.getWorldPosition(V()).distanceTo(EL.root.position):0;s.uza=clamp(s.uza+clamp(uz-.008,-.004,.06)*dt*26)*(q.out?Math.exp(-3*dt):1);o.kEgil=9*s.uza*q.a;o.dEgil=(mix(28,34,q.s)+19*s.uza)*q.a+18*(1-q.a);o.kd=mix(10,-10,q.s)*q.a;o.kr=mix(-5,10,q.s)*q.a;bak(CT.B.head.getWorldPosition(V()));bp+=6;by*=.9;
   if(q.a>0)o.sag={p:yerel(EL.root.position),q:q5.setFromAxisAngle(V(0,1,0),-s.yaw).multiply(EL.root.quaternion).clone(),k:q.a,parmak:EL.fing,d:V(-.50*S,.40*S,-.02*S)}}
- else if(s.uz){const u=s.uz;u.t+=dt/u.T;if(u.yak){const ux=u.p.x-P.x,uz=u.p.z-P.z,l=Math.hypot(ux,uz),m=Math.min(Math.max(0,l-.58),2.6*dt*(1-sm(.35,.6,u.t)));P.x+=ux/l*m;P.z+=uz/l*m;P.y=ground(P.x,P.z)}ty=Math.atan2(u.p.x-P.x,u.p.z-P.z);uzanma(o,u.p,Math.pow(Math.sin(Math.PI*clamp(u.t)),.7));if(u.t>=1)s.uz=null}
+ else if(s.uza=0,s.uz){const u=s.uz;u.t+=dt/u.T;if(u.yak){const ux=u.p.x-P.x,uz=u.p.z-P.z,l=Math.hypot(ux,uz),m=Math.min(Math.max(0,l-.58),2.6*dt*(1-sm(.35,.6,u.t)));P.x+=ux/l*m;P.z+=uz/l*m;P.y=ground(P.x,P.z)}ty=Math.atan2(u.p.x-P.x,u.p.z-P.z);uzanma(o,u.p,Math.pow(Math.sin(Math.PI*clamp(u.t)),.7));if(u.t>=1)s.uz=null}
  /* çıkrık: iki el çemberi iter, bırakıp yeniden tutar */
  s.cr=damp(s.cr,holding===crankAct?1:0,7,dt);s.el=damp(s.el,holding&&holding!==crankAct?1:0,7,dt);
  if(s.cr>.01){const cp=crank.position,a=Math.atan2(P.x-cp.x,P.z-cp.z),r=.93*S;if(holding===crankAct){P.x=damp(P.x,cp.x+Math.sin(a)*r,8,dt);P.z=damp(P.z,cp.z+Math.cos(a)*r,8,dt);s.v*=Math.exp(-6*dt)}ty=a+Math.PI;const dc=Math.hypot(P.x-cp.x,P.z-cp.z),yy=cp.y-s.ry;
@@ -41,7 +43,7 @@ function oyuncuTick(dt){const s=OY,Kk=s.K,S=Kk.L/.78,md=paused?back:mode,kul=P.t
  if(md=='end'){ty=0;o.v=0;o.otur=1;o.gul=.75;by=Math.sin(time*.21)*26;bp=6+Math.sin(time*.16)*7;if(Math.sin(time*.13)>.55)bak(V(K.x,cat.position.y+.35,K.z));s.yaw=0;s.w=0}
  /* gövde dönüşü */
  const da=ty==null?0:wrap(ty-s.yaw);s.w=damp(s.w,clamp(da*10,-9,9),18,dt);if(ty==null)s.w=damp(s.w,0,16,dt);s.yaw=wrap(s.yaw+s.w*dt);o.w=s.v?0:s.w;
- const c=Math.cos(s.yaw),n=Math.sin(s.yaw),G0=kul?kule:ground;o.gy=(x,z)=>clamp(G0(P.x+x*c+z*n,P.z-x*n+z*c)-s.ry,-.42,.42);if(kul){BAS.ry=s.ry;BAS.c=c;BAS.n=n;o.basamak=BAS}if(md=='end')o.gy=null;
+ const c=Math.cos(s.yaw),n=Math.sin(s.yaw),G0=kul?kule:ground;o.gy=(x,z)=>{const X=x*c+z*n,Z=z*c-x*n,l=s.ex*X+s.ez*Z,e=G0(P.x+X,P.z+Z)-s.ry-l;return kul?clamp(e,-.42,.42):l+(e<-.3?-.3*(1-sm(-.3,-.55,e)):Math.min(e,.34))};o.eg=s.ex*n+s.ez*c;if(kul){BAS.ry=s.ry;BAS.c=c;BAS.n=n;BAS.en=clamp(DA*Math.hypot(P.x-LX,P.z-LZ),.42,.62);/* her adımda bir basamak */o.basamak=BAS}if(md=='end')o.gy=null;
  o.by=by;o.bp=bp;kisiPoz(Kk,dt,o);const r=Kk.root;r.position.set(P.x,s.ry,P.z);r.rotation.y=s.yaw;r.updateMatrixWorld(true);
  /* okurken mektup elindedir */
  for(const k in kagit){const g=kagit[k],on=s.ren&&s.oku>.4&&!!held&&held.ses===k;g.visible=on;if(on){const a=Kk.B.elL.getWorldPosition(V()),b=Kk.B.elR.getWorldPosition(V()),m=a.clone().add(b).multiplyScalar(.5),y=V(P.x+n*.04,s.ry+Kk.D.boy*.95,P.z+c*.04);g.position.copy(m).addScaledVector(V(n,0,c),.052*S).add(V(0,.062*S,0));g.lookAt(y);g.scale.setScalar(.70*S)}}
@@ -70,7 +72,7 @@ const bas0=V(),hed0=V(),euK=new THREE.Euler(0,0,0,'YXZ');
 function omuzKam(dt){const por=innerWidth<innerHeight,Kk=OY.K,h=Kk.D.boy,kul=P.tower!=null,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),sp=Math.sin(P.pitch),cp=Math.cos(P.pitch);KAM.y=damp(KAM.y,P.y,Math.abs(KAM.y-P.y)>1.4?1e3:11,dt);euK.set(P.pitch,P.yaw,0);cam.quaternion.setFromEuler(euK);
  if(opt.goz){cam.position.set(P.x-sy*.10+cy*Math.sin(P.bob)*.016*(P.sw||0),KAM.y+h*.925+Math.sin(P.bob*2)*.022*(P.sw||0),P.z-cy*.10-sy*Math.sin(P.bob)*.016*(P.sw||0));KAM.yk=0;return}
  /* karakterin arkasında, sağ omzunun üstünde; dar yerde yaklaşır */
- const D=(por?3.25:kul?2.5:2.85)+.35*sm(4.6,6.8,OY.v),sg=por?.20:.42;bas0.set(P.x,KAM.y+h*.93,P.z);const ca=clamp(cp*1.05,.25,1);hed0.set(P.x+sy*cp*D+cy*sg*ca,KAM.y+h*.93+.06-sp*D,P.z+cy*cp*D-sy*sg*ca);
+ const D=(por?3.25:kul?2.5:2.85)+.35*sm(2.6,4.6,OY.v),sg=por?.20:.42;bas0.set(P.x,KAM.y+h*.93,P.z);const ca=clamp(cp*1.05,.25,1);hed0.set(P.x+sy*cp*D+cy*sg*ca,KAM.y+h*.93+.06-sp*D,P.z+cy*cp*D-sy*sg*ca);
  const t=acik(bas0,hed0);KAM.t=t<KAM.t?Math.min(damp(KAM.t,t,26,dt),t+.08):damp(KAM.t,t,2.6,dt);cam.position.lerpVectors(bas0,hed0,KAM.t);KAM.yk=cam.position.distanceTo(bas0)}
 /* kameraya çok yaklaşınca kişi çizilmez ama gölgesi kalır */
 function kisiGor(){const md=paused?back:mode,Kk=OY.K,giz=md=='beam'||md=='focus'&&focus&&focus.t>.3;if(md!='sec'&&md!='menu')Kk.root.visible=!giz;const g=!((md=='play'||md=='inspect')&&KAM.b<=0&&(opt.goz||KAM.yk<.62));if(g!==OY.ren||Kk!==OY.son){OY.ren=g;OY.son=Kk;for(const m of Kk.mats){m.x.colorWrite=g;m.x.depthWrite=g&&m.d}}}
@@ -85,12 +87,16 @@ function yakinGolge(){if(!YAKIN)return;const md=mode=='menu'&&!paused?'menu':mod
  const cx=(b[0]+b[1])/2,cy=(b[2]+b[3])/2,hw=(b[1]-b[0])/2,hh=(b[3]-b[2])/2,sc=sunN.shadow.camera,f=o.addScaledVector(r,cx).addScaledVector(u,cy);sc.left=-hw;sc.right=hw;sc.top=hh;sc.bottom=-hh;sc.updateProjectionMatrix();sunN.target.position.copy(f);sunN.position.copy(f).addScaledVector(d,30);sunN.target.updateMatrixWorld();sunN.updateMatrixWorld()}
 
 /* ---------- Oyuncu seçimi: iki torun iskelede bekler ---------- */
-const SEC={u:null,g:{kiz:0,erkek:0},t:0,then:null};
-function secim(then){flash(()=>{mode='sec';SEC.t=0;SEC.u=null;SEC.then=then;SEC.g.kiz=SEC.g.erkek=0;$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=true;$('sec').hidden=false;K.x=-.03;K.z=74.95;K.y=null;K.yaw=.05;K.v=0;K.route=[];K.goal='pier';CP.sit=1;sky2.forEach(l=>l.m.visible=false)})}
+const SEC={u:null,g:{kiz:0,erkek:0},t:0,then:null,w:{kiz:{t:-1,n:.7,on:false},erkek:{t:-1,n:1.7,on:false}}};
+/* selam: kolun yükselişi, birkaç sallayış, iniş. T süre, f hız, a genlik, kol: üst kolun yönü */
+const SELAM={kiz:{T:3,f:2.15,a:13,b:15,kol:[-.42,-.78,.46]},erkek:{T:3.2,f:1.85,a:15,b:13,kol:[-.62,-.62,.48]}};
+function selam(k,dt,on){const w=SEC.w[k],q=SELAM[k];if(on&&!w.on&&w.t<0)w.n=0;w.on=on;if(w.t<0){w.n-=dt;if(w.n>0)return null;w.t=0}w.t+=dt;const t=w.t;if(t>q.T){w.t=-1;w.n=on?R(2.4,3.4):R(8,13);return null}
+ const es=x=>{x=clamp(x);return x*x*x*(x*(x*6-15)+10)},u=es(t/.72)*(1-es((t-q.T+.85)/.85)),A=sm(.40,.72,t)*(1-sm(q.T-1.15,q.T-.68,t)),f=(t-.46)*q.f*TAU;return{u,A,a:7+A*q.a*Math.sin(f)*(1-.10*Math.sin(t*2.1)),b:-3-A*q.b*Math.sin(f+.95)+(1-u)*4,r:-6+A*8*Math.sin(f-.4),p:A,f,kol:q.kol}}
+function secim(then){flash(()=>{mode='sec';SEC.t=0;SEC.u=null;SEC.then=then;SEC.g.kiz=SEC.g.erkek=0;for(const k in SEC.w)Object.assign(SEC.w[k],{t:-1,n:k=='kiz'?.7:1.7,on:false});$('menu').hidden=true;$('end').hidden=true;$('hud').hidden=true;$('sec').hidden=false;K.x=-.03;K.z=74.95;K.y=null;K.yaw=.05;K.v=0;K.route=[];K.goal='pier';CP.sit=1;sky2.forEach(l=>l.m.visible=false)})}
 function secilen(k){if(mode!='sec'||busy||SEC.son)return;SEC.son=k;SEC.u=k;A.good();setTimeout(()=>flash(()=>{SEC.son=null;$('sec').hidden=true;kisiSec(k);SEC.then();save()}),900)}
 for(const b of document.querySelectorAll('#sec button')){const k=b.dataset.k;b.onclick=()=>{A.start();if(!SEC.son)lock();secilen(k)};b.onpointerenter=b.onfocus=()=>{if(!SEC.son)SEC.u=k};b.onpointerleave=()=>{if(!SEC.son)SEC.u=null}}
 const SY={kiz:[-.76,74.45,.04],erkek:[.66,74.40,-.20]},secEl={};for(const b of document.querySelectorAll('#sec button'))secEl[b.dataset.k]=b;
 function secTick(dt,men){SEC.t+=dt;const tek=men&&G.kim;for(const k in KISI){secEl[k].classList.toggle('on',SEC.u==k);const Kk=KISI[k],[x,z,y]=SY[k],r=Kk.root;r.visible=!tek||k==G.kim;if(!r.visible)continue;const on=!men&&SEC.u==k,g=SEC.g[k]=damp(SEC.g[k],on?1:0,on?5:4,dt),S=Kk.L/.78,o={v:0,gul:.28+.72*g,gy:(a,b)=>0};
   if(men){o.by=k=='kiz'?-12:14;o.bp=4}else{const c=V().copy(cam.position).sub(V(x,1.27+Kk.D.boy*.93,z));o.by=(Math.atan2(c.x,c.z)-y)*57.3*(on?1:.75);o.bp=Math.atan2(c.y,Math.hypot(c.x,c.z))*57.3;if(!on&&Math.sin(SEC.t*.5+(k=='kiz'?0:2))>.45){o.by=k=='kiz'?46:-46;o.bp=0}
-   if(g>.02){const w=Math.sin(SEC.t*9)*.2;o.sag={p:V((-.27-w*.10)*S,1.40*S,.13*S),q:cer2(V(-.10-w*.75,1,.10),V(.05,.08,-1),new THREE.Quaternion()),k:g,c:.05,d:V(-.36*S,.96*S,.02*S)};o.br=-5*g}}
+   const h=selam(k,dt,on);if(h){const u=h.u;o.salla=h;o.sagY=7*u;o.kr=-2.2*u+Math.sin(h.f)*.5*h.A;o.kd=4*u;o.br=(k=='kiz'?6:-5)*u;o.bp-=Math.sin(Math.PI*clamp(SEC.w[k].t/.9))*4;o.gul=Math.max(o.gul,.28+.72*u);o.by*=1-u;if(!on)o.by+=(Math.atan2(c.x,c.z)-y)*57.3*u}}
   kisiPoz(Kk,dt,o);r.position.set(x,1.27,z);r.rotation.y=y;r.updateMatrixWorld(true);if(!men){const b=secEl[k],c=V(x,1.3,z).project(cam).x*.5+.5,w=innerWidth;b.firstChild.style.left=clamp(c*w-(k=='kiz'?0:w/2),70,w/2-70)+'px'}if(!men||!tek)for(const m of Kk.mats){m.x.colorWrite=true;m.x.depthWrite=m.d}}OY.son=null}

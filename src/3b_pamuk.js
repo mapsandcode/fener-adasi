@@ -3,11 +3,15 @@
 await progress(.9,'Pamuk uyanıyor');
 const cat=new THREE.Group();scene.add(cat);
 const unpack=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+/* yön verisinde sıfır kalmasın: komşularından, olmazsa yüzeyin teğetinden doldurulur */
+const yonTam=(a,ix,no)=>{const bos=new Set();for(let i=0;i<a.count;i++)if(Math.hypot(a.getX(i),a.getY(i),a.getZ(i))<.05)bos.add(i);if(!bos.size)return;const t=new Map([...bos].map(i=>[i,V()]));
+ for(let j=0;j<ix.count;j+=3){const f=[ix.getX(j),ix.getX(j+1),ix.getX(j+2)];for(const i of f)if(bos.has(i))for(const k of f)if(!bos.has(k))t.get(i).add(V(a.getX(k),a.getY(k),a.getZ(k)))}
+ for(const[i,v]of t){if(v.length()<.05)v.crossVectors(V(no.getX(i),no.getY(i),no.getZ(i)),V(.31,.95,.05));if(v.length()<.05)v.set(0,-1,0);v.normalize();a.setXYZ(i,v.x,v.y,v.z)}};
 const CT=await(async()=>{
  const D=await MODEL.pamuk,n=D.n,q=unpack(D.pos,Uint16Array),pos=new Float32Array(n*3);
  for(let i=0;i<n*3;i++)pos[i]=(D.lo[i%3]+(D.hi[i%3]-D.lo[i%3])*q[i]/65535)/1000;
  const attrs={position:new THREE.BufferAttribute(pos,3),normal:new THREE.BufferAttribute(unpack(D.nor,Int8Array),3,true),aFlo:new THREE.BufferAttribute(unpack(D.flo,Int8Array),3,true),aMas:new THREE.BufferAttribute(unpack(D.mas,Uint8Array),4,true),aLid:new THREE.BufferAttribute(unpack(D.lid,Int8Array),1,true),aTon:new THREE.BufferAttribute(unpack(D.ton,Uint8Array),1,true),skinIndex:new THREE.BufferAttribute(unpack(D.si,Uint8Array),4),skinWeight:new THREE.BufferAttribute(unpack(D.sw,Uint8Array),4,true)};
- const idx=new THREE.BufferAttribute(unpack(D.idx,Uint16Array),1),mk=G=>{const g=new G();for(const k in attrs)g.setAttribute(k,attrs[k]);g.setIndex(idx);return g};
+ const idx=new THREE.BufferAttribute(unpack(D.idx,Uint16Array),1);yonTam(attrs.aFlo,idx,attrs.normal);const mk=G=>{const g=new G();for(const k in attrs)g.setAttribute(k,attrs[k]);g.setIndex(idx);return g};
  /* kemikler: bağlama duruşunda hepsinin dönüşü sıfır */
  const bones=[],B={},J={};for(const[k,p,x,y,z]of D.bones){const b=new THREE.Bone();b.name=k;J[k]=V(x/1000,y/1000,z/1000);b.position.copy(J[k]);if(p>=0){b.position.sub(J[D.bones[p][0]]);bones[p].add(b)}bones.push(b);B[k]=b;b.rest=b.position.clone()}
  cat.add(bones[0]);cat.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
@@ -25,12 +29,12 @@ const CT=await(async()=>{
   .replace('#include <beginnormal_vertex>',`vec3 objectNormal=normal;float eS=position.x>0.?1.:-1.,lT=-aLid*1.2*(eS>0.?uBl.x:uBl.y);vec3 eC=${m3(E.c[0].map(v=>v/1000))}*vec3(eS,1.,1.),eA=${m3(E.ax)}*vec3(1.,eS,eS);if(lT!=0.)objectNormal=turn(objectNormal,eA,lT);`)
   .replace('#include <begin_vertex>',`vec3 transformed=position;if(lT!=0.)transformed=eC+turn(position-eC,eA,lT);{vec3 r=(position-vec3(0.,.175,.02))/vec3(.06,.07,.1);transformed+=normal*uBr*.0024*exp(-dot(r,r));}`)
   .replace('#include <skinning_vertex>',`#include <skinning_vertex>
-   vB=position;vMs=aMas;vTo=aTon;vHt=0.;vTn=vec2(vn(position*vec3(170.,170.,110.)),vn(position*34.));vec3 fF=normalize((skinMatrix*vec4(aFlo,0.)).xyz);vFl=normalize(normalMatrix*fF);
-   ${shell?`{float h=(uN-float(gl_InstanceID))/uN,L=aMas.w*.026*uFur,pr=0.;vHt=h;vec3 fN=normalize(objectNormal),ps=vec3(0.);
+   vB=position;vMs=aMas;vTo=aTon;vHt=0.;vTn=vec2(vn(position*vec3(170.,170.,110.)),vn(position*34.));vec3 fF=nz((skinMatrix*vec4(aFlo,0.)).xyz,vec3(0.,-1.,0.));vFl=nz(normalMatrix*fF,vec3(0.,-1.,0.));
+   ${shell?`{float h=(uN-float(gl_InstanceID))/uN,L=aMas.w*.026*uFur,pr=0.;vHt=h;vec3 fN=nz(objectNormal,vec3(0.,1.,0.)),ps=vec3(0.);
     for(int i=0;i<6;i++){vec4 p=uPr[i];if(p.w>0.){vec3 d=transformed-p.xyz;float k=1.-smoothstep(p.w*.62,p.w*1.5,length(d));pr=max(pr,k);ps+=d*k;}}
     float w=sin(uT*1.9+position.z*23.+position.y*31.)*.07+sin(uT*3.1+position.z*47.)*.04;
     transformed+=(fN*h*(1.-.24*h)*(1.-.74*pr)+fF*(.22*h+.62*h*h)*(1.+.25*pr)+(vec3(w,-.2,w*.6)+uSway)*h*h)*L;
-    vec3 wN=normalize(mat3(modelMatrix)*fN);vAm=mix(uSk0*vec3(1.,.95,.88),mix(uSk1,uSk2,.35),smoothstep(-.35,1.,wN.y)*.80)*.55;vAm=mix(vAm,vec3(dot(vAm,vec3(.35,.5,.15)))*vec3(1.05,1.,.94),.5)*.80*mix(.50,1.05,smoothstep(-.95,.65,wN.y));vSh=1.;
+    vec3 wN=nz(mat3(modelMatrix)*fN,vec3(0.,1.,0.));vAm=mix(uSk0*vec3(1.,.95,.88),mix(uSk1,uSk2,.35),smoothstep(-.35,1.,wN.y)*.80)*.55;vAm=mix(vAm,vec3(dot(vAm,vec3(.35,.5,.15)))*vec3(1.05,1.,.94),.5)*.80*mix(.50,1.05,smoothstep(-.95,.65,wN.y));vSh=1.;
     vec3 wp=(modelMatrix*vec4(transformed,1.)).xyz;if(uSMo>0.)vSh=golge(uSM,uSMm,uSMb,wp,wN);if(uSNo>0.)vSh*=golge(uSN,uSNm,uSNb,wp,wN);}`:''}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
    uniform float uDen,uCut;varying vec3 vB,vFl;varying vec4 vMs;varying float vHt,vTo;
@@ -44,11 +48,11 @@ const CT=await(async()=>{
    fc*=mix(mix(.5+.5*pow(max(vHt,0.),.55),1.,mix(.5,.12,sf)),1.,bare);fc=mix(fc,fc*vec3(1.05,.97,.9),(1.-vHt)*(1.-bare)*.5);
    fc=mix(fc,vec3(.86,.44,.38),vMs.y);fc=mix(fc,vec3(.13,.055,.045),vMs.z);diffuseColor.rgb=fc;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.42,vMs.y*bare);')
-  .replace('#include <normal_fragment_maps>',`normal=normalize(normal+(vFl*.28*(vHt-.2)+(r3-.5)*mix(.14,.42,smoothstep(.10,.36,vMs.w))*vHt)*(1.-bare));`)
+  .replace('#include <normal_fragment_maps>',`normal=nz(normal+(vFl*.28*(vHt-.2)+(r3-.5)*mix(.14,.42,smoothstep(.10,.36,vMs.w))*vHt)*(1.-bare),vec3(0.,0.,1.));`)
   .replace('#include <lights_fragment_begin>',()=>shell?THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=vSh;'):'#include <lights_fragment_begin>')
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
    ${shell?'reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.75+vAm*diffuseColor.rgb;':'{vec3 q=reflectedLight.indirectDiffuse;reflectedLight.indirectDiffuse=mix(q,vec3(dot(q,vec3(.35,.5,.15)))*vec3(1.07,1.,.92),.55)*mix(.50,.95,smoothstep(-.95,.65,inverseTransformDirection(normal,viewMatrix).y));}'}
-   {vec3 l=directLight.direction,v=geometryViewDir,T=normalize(vFl+normal*.35+(r3-.5)*.25);float nv=saturate(dot(normal,v)),th=dot(T,normalize(l+v)),fz=1.-bare;
+   {vec3 l=directLight.direction,v=geometryViewDir,T=nz(vFl+normal*.35+(r3-.5)*.25,normal);float nv=saturate(dot(normal,v)),th=dot(T,nz(l+v,normal)),fz=1.-bare;
     float sp=pow(sqrt(max(0.,1.-th*th)),70.)*.10*smoothstep(-.1,.4,dot(normal,l));
     float rim=pow(1.-nv,2.2)*(.12+.9*pow(saturate(.5-.5*dot(l,v)),2.))*smoothstep(.1,.9,vHt+.15);
     float wr=saturate((dot(normal,l)+.45)/1.45)-saturate(dot(normal,l));
@@ -64,7 +68,7 @@ const CT=await(async()=>{
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,p);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vE;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;vE=(inverse(modelViewMatrix)*vec4(0.,0.,0.,1.)).xyz;');
    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
     varying vec3 vO,vE;uniform float uPu;uniform vec3 uC1,uC2,uSky,uHr;uniform vec2 uGz;`)
-   .replace('#include <color_fragment>',`float er=${(E.r/1000).toFixed(6)};vec3 o=vO/er,vd=normalize(vO-vE);vd=normalize(mix(vd,-o,.45));float tt=(.50-o.z)/min(vd.z,-.12);vec2 ip=(o+vd*max(tt,0.)).xy-uGz;float rr=length(ip),an=atan(ip.y,ip.x);
+   .replace('#include <color_fragment>',`float er=${(E.r/1000).toFixed(6)};vec3 o=vO/er,vd=nz(vO-vE,vec3(0.,0.,-1.));vd=nz(mix(vd,-o,.45),vec3(0.,0.,-1.));float tt=(.50-o.z)/min(vd.z,-.12);vec2 ip=(o+vd*max(tt,0.)).xy-uGz;float rr=length(ip),an=rr>1e-5?atan(ip.y,ip.x):0.;
     float fb=.5+.5*sin(an*37.+sin(an*11.)*2.2+rr*5.),fb2=.5+.5*sin(an*83.+rr*13.);
     vec3 ic=mix(uC2,uC1,smoothstep(.22,.62,rr+fb*.10))*(.66+.42*fb*.7+.2*fb2);ic*=1.-.72*smoothstep(.66,.86,rr);
     float pw=mix(.10,.60,uPu),ph=mix(.62,.68,uPu),pe=length(ip/vec2(pw,ph));ic*=mix(.42,1.,smoothstep(.98,1.32,pe));ic=mix(vec3(.004,.004,.006),ic,smoothstep(.93,1.04,pe));

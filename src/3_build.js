@@ -140,4 +140,4 @@ const lightDoor=new THREE.Group();{const k=kit();put('paint',box(1.36,2.38,.1),.
 
 /* Çiçekler: begonvil ve saksılar */
 {const t=[['#e23f8f','#f06aa8','#c62a78','#6f9a4c'],['#ff6a4d','#ff8f6a','#7a9f4e','#e84a36'],['#f8f4ff','#c9b4f2','#7a9f4e','#9a7ae0'],['#5f8f48','#7aa85a','#4c7a3c','#8ab868']];
-t.forEach((c,i)=>{const b=flowers.filter(f=>f[4]==i).map(f=>[f[0],f[1],f[2],f[3],.85]);if(!b.length)return;const m=new THREE.Mesh(cloud(b,i?130:90,i?.26:.42),new THREE.MeshStandardMaterial({map:leafTex(c,120,15,8),alphaTest:.45,side:2,roughness:.9}));m.castShadow=m.receiveShadow=true;scene.add(m)})}
+for(const[x,y,z,r]of flowers)KUTU.push(new THREE.Box3(V(x-r,y-r,z-r),V(x+r,y+r,z+r)));t.forEach((c,i)=>{const b=flowers.filter(f=>f[4]==i).map(f=>[f[0],f[1],f[2],f[3],.85]);if(!b.length)return;const m=new THREE.Mesh(cloud(b,i?130:90,i?.26:.42),new THREE.MeshStandardMaterial({map:leafTex(c,120,15,8),alphaTest:.45,side:2,roughness:.9}));m.castShadow=m.receiveShadow=true;scene.add(m)})}
