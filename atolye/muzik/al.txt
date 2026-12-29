@@ -1,0 +1,18 @@
+Strings/Harp
+Strings/Violin Section/susVib
+Strings/Viola Section/susvib
+Strings/Cello Section/susvib
+Strings/Solo Contrabass/SusVib
+Strings/Solo Contrabass/Pizz
+Strings/Violin Section/Pizz
+Woodwinds/Flute/susvib
+Woodwinds/Flute/expvib
+Woodwinds/Clarinet/susLong
+Keys/Upright Nr1
+Percussion/Glock
+Percussion/Timpani/Rolls
+VSCO 1 Percussion/varMetal/Cymbals/susp
+VSCO 1 Percussion/varMetal/triangle/1
+VSCO 1 Percussion/varWood/Camo's Shaker
+VSCO 1 Percussion/drums/other/ethnic/giant/hand
+Brass/F Horn/sus

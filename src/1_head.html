@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Fener Adası</title>
+<meta name="description" content="Gün batımında küçük bir Ege adası, sönmüş bir deniz feneri ve denizde bekleyen beş tekne. Dört bulmacayı çöz, üç merceği bul, feneri yak. Tarayıcıda oynanan, huzurlu 3B macera oyunu.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3B, huzurlu bir macera ve bulmaca oyunu. Oyuncu kız ya da erkek torunu seçer, gün batımında küçük bir Ege adasını gezer, dört bulmaca çözer, üç merceği bulup deniz fenerini yakar ve ışıkla beş tekneyi limana getirir. Korku yok. Menüden kısa bir fragman da izlenir. Cozy 3D lighthouse island adventure puzzle game in Turkish.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Fener Adası">
+<meta property="og:description" content="Işığı geri getir. Tarayıcıda oynanan, huzurlu 3B macera oyunu.">
+<meta property="og:url" content="%ADRES%/">
+<meta property="og:image" content="%ADRES%/kapak.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d3350">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="yazi/yazi.css">
+<style>
+:root{color-scheme:dark;--ink:#fff8ea;--deep:#0d3350;--coral:#ff7a59;--sun:#ffd58a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d3350;color:var(--ink);font:500 17px/1.45 "Alegreya Sans","Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;margin:0;line-height:1.02;text-wrap:balance}
+#fade{position:fixed;inset:0;background:#08202f;pointer-events:none;opacity:0;transition:opacity .7s}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#174a6e,#e8936a 78%,#ffd58a);z-index:9;transition:opacity .8s;text-align:center;padding:16px}
+#loadT{max-width:36ch}
+#load h1{font-size:clamp(40px,8vw,68px)}
+#load i{display:block;width:min(260px,70vw);height:5px;border-radius:9px;background:#fff4;overflow:hidden}
+#load i b{display:block;height:100%;width:4%;background:#fff;transition:width .25s}
+#menu{position:fixed;inset:0;display:flex;background:linear-gradient(90deg,#0a2b45e6,#0a2b4599 38%,#0a2b4500 68%);overflow:auto;touch-action:pan-y}
+#menu>div{margin:auto 0;padding:28px clamp(20px,7vw,110px);width:min(620px,100%)}
+#menu h1{font-size:clamp(46px,8vw,92px);text-shadow:0 3px 30px #0a2b4588}
+#menu h2{font-size:38px;margin-bottom:16px}
+#menu p{max-width:44ch;margin:14px 0 24px;font-size:18px}
+nav{display:grid;justify-items:start;gap:2px}
+nav button,.back{background:none;border:0;padding:8px 0;min-height:46px;font-size:25px;cursor:pointer;text-align:left;transition:transform .18s,color .18s}
+nav button:hover,nav button:focus-visible,.back:hover,.back:focus-visible{color:var(--sun);transform:translateX(9px);outline:0}
+nav button:first-of-type{font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;border-bottom:1px solid #fff3}
+.row input[type=range]{accent-color:var(--coral);width:min(190px,44vw)}
+.row input[type=checkbox]{accent-color:var(--coral);width:24px;height:24px}
+.row select{background:#0d3350;border:1px solid #fff6;border-radius:8px;padding:8px 10px;font-size:16px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 22px;margin:0 0 18px}
+dt{color:var(--sun);font-weight:700}dd{margin:0}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #06202fcc,0 0 2px #06202f}
+#goal{position:absolute;left:22px;top:18px;max-width:min(400px,62vw);font-size:19px;line-height:1.25;font-weight:700}
+#goal small{display:block;font-size:15px;font-weight:500;margin-top:3px}
+#bag{position:absolute;right:22px;top:18px;display:flex;gap:9px;align-items:center;font-weight:700}
+#bag svg{width:29px;height:29px;display:block;filter:drop-shadow(0 1px 3px #06202f99)}
+#bag .no{opacity:.36}
+#dot{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 5px #06202f;transition:.15s}
+#dot.on{width:22px;height:22px;margin:-11px;background:#fff2;border:2px solid #fff}
+#cur{position:absolute;width:26px;height:26px;margin:-13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 6px #06202f}
+#ask{position:absolute;left:50%;top:calc(50% + 30px);transform:translateX(-50%);background:#08283dcc;padding:6px 14px 6px 8px;border-radius:99px;white-space:nowrap;font-weight:700;text-shadow:none}
+kbd{font:700 14px "Alegreya Sans",sans-serif;background:var(--ink);color:#0a2b45;border-radius:99px;padding:3px 9px;margin-right:6px;text-shadow:none}
+#sub{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:max-content;max-width:min(640px,88vw);text-align:center;font-size:20px;line-height:1.3;background:#08283db8;padding:9px 18px;border-radius:14px;opacity:0;transition:opacity .3s;text-shadow:none}
+#sub.on{opacity:1}
+#sub b{color:var(--sun)}
+#tips{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:16px;white-space:nowrap;font-size:16px}
+#boats{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;gap:12px}
+#boats svg{width:42px;height:34px;opacity:.38;transition:.5s}#boats .in{color:var(--sun)}#boats .in svg{opacity:1}
+#touch button{position:absolute;border-radius:50%;border:2px solid #fffa;background:#08283d88;pointer-events:auto;font-weight:700;font-size:15px;touch-action:none}
+#bE{right:26px;bottom:34px;width:86px;height:86px}#bM{right:126px;bottom:30px;width:56px;height:56px}#bP{right:22px;top:64px;width:48px;height:48px}
+#stick{position:absolute;left:26px;bottom:30px;width:118px;height:118px;border-radius:50%;border:2px solid #fff8;background:#08283d55}
+#stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fffb}
+#sec{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr}
+#sec h2{position:absolute;left:0;right:0;top:clamp(20px,6vh,58px);text-align:center;font-size:clamp(34px,5.4vw,62px);text-shadow:0 2px 26px #0a2b45b0;pointer-events:none}
+#sec button{background:linear-gradient(0deg,#0a2b45b8,#0a2b4500 34%);border:0;cursor:pointer;position:relative;opacity:.86;transition:opacity .25s}
+#sec button span{position:absolute;left:50%;bottom:clamp(24px,6vh,58px);transform:translateX(-50%);font:400 clamp(30px,4.4vw,50px)/1.1 "Yeseva One",Georgia,serif;text-shadow:0 2px 16px #06202f;padding-bottom:7px;border-bottom:3px solid #fff0;transition:border-color .25s,color .25s}
+#sec button.on{opacity:1}#sec button{outline:0}
+#sec button.on span{color:var(--sun);border-color:var(--sun)}
+#map{position:fixed;inset:0;display:grid;place-items:center;background:#08202f99;padding:16px}
+#map canvas{max-width:min(92vw,86vh);max-height:86vh;width:100%;border-radius:6px;box-shadow:0 20px 60px #04121c;transform:rotate(-1.2deg)}
+#end{position:fixed;inset:0;display:flex;align-items:center;overflow:auto;background:linear-gradient(90deg,#071c33e8,#071c3399 45%,#071c3300 75%);touch-action:pan-y}
+#end>div{margin:auto 0;padding:28px clamp(20px,7vw,110px);width:min(660px,100%)}
+#end h2{font-size:clamp(36px,6vw,64px)}
+#end p{font-size:19px;max-width:46ch}
+#stats{display:grid;grid-template-columns:repeat(2,max-content);gap:14px 40px;margin:18px 0}#stats b{display:block;font:400 32px/1.1 "Yeseva One",Georgia,serif;color:var(--sun)}
+#film{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center}
+#film p{margin:0;padding:0 28px;font-size:20px;text-align:center}
+#film video{position:absolute;inset:0;width:100%;height:100%;outline:0}
+#film .back{position:absolute;right:clamp(16px,2.4vw,36px);top:clamp(0px,1.4vh,16px);font-size:21px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:640px){#goal{font-size:16px;left:14px;top:12px}#goal small{font-size:14px}#bag{right:14px;top:12px;gap:4px}#bag svg{width:24px;height:24px}#sub{font-size:17px;bottom:28%}#menu{background:#0a2b45a8}#boats{top:62px}#boats svg{width:34px}#stats{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 18px}#stats b{font-size:25px}.touch #tips{bottom:168px}.touch #sub{bottom:27%}#ask{white-space:normal;width:max-content;max-width:80vw}}
+@media(max-height:780px) and (min-width:641px){#menu h1{font-size:clamp(42px,6.2vw,66px)}#menu p{margin:10px 0 16px}nav button{font-size:23px;min-height:44px;padding:5px 0}}
+@media(max-height:560px){#menu h1{font-size:42px}#menu h2{font-size:28px;margin-bottom:6px}#menu p{margin:6px 0 8px;font-size:16px}nav button,.back{font-size:19px;min-height:44px;padding:2px 0}#menu>div,#end>div{padding-block:12px}#mMain nav{grid-template-columns:repeat(2,max-content);column-gap:44px}.touch #tips{bottom:10px}.touch #sub{bottom:52px;max-width:50vw;font-size:16px}#stick{width:104px;height:104px;bottom:18px}#bE{bottom:20px}#bM{bottom:18px}}
+@media(prefers-reduced-motion:reduce){nav button,.back,#sub{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.min.js","three/addons/":"./three/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Oyun ekranı"></canvas>
+<div id="hud" hidden>
+  <div id="goal" role="status"></div>
+  <div id="bag"></div>
+  <div id="boats" hidden></div>
+  <div id="dot"></div><div id="cur" hidden></div>
+  <div id="ask" hidden></div>
+  <div id="sub" role="status"></div>
+  <div id="tips" hidden></div>
+  <div id="touch" hidden><div id="stick"><i></i></div><button id="bE">Kullan</button><button id="bM">Harita</button><button id="bP" aria-label="Duraklat">II</button></div>
+</div>
+<div id="map" hidden><canvas width="1100" height="1000"></canvas></div>
+<div id="fade"></div>
+<div id="menu" hidden><div>
+  <section id="mMain">
+    <h1>Fener Adası</h1>
+    <p>Beş tekne hâlâ denizde ve hava kararıyor. Dedenin fenerini yeniden yak, hepsini eve getir.</p>
+    <nav>
+      <button id="go">Oyna</button>
+      <button id="fresh" hidden>Baştan başla</button>
+      <button id="kim" hidden>Oyuncu: Elif</button>
+      <button id="izle">Fragmanı izle</button>
+      <button data-to="mSet">Ayarlar</button>
+      <button data-to="mKey">Kontroller</button>
+      <button data-to="mCred">Yapım</button>
+    </nav>
+  </section>
+  <section id="mSet" hidden>
+    <h2>Ayarlar</h2>
+    <label class="row">Müzik <input id="oMus" type="range" min="0" max="1" step=".05"></label>
+    <label class="row">Sesler <input id="oSfx" type="range" min="0" max="1" step=".05"></label>
+    <label class="row">Dedenin sesi <input id="oSes" type="range" min="0" max="1" step=".05"></label>
+    <label class="row">Bakış hızı <input id="oSen" type="range" min=".3" max="2" step=".05"></label>
+    <label class="row">Görüntü <select id="oQ"><option value="2">Yüksek</option><option value="1">Dengeli</option><option value="0">Hafif</option></select></label>
+    <label class="row">Kamera <select id="oKam"><option value="0">Omuz üstü</option><option value="1">Gözünden</option></select></label>
+    <button class="back" data-to="mMain">← Geri</button>
+  </section>
+  <section id="mKey" hidden>
+    <h2>Kontroller</h2>
+    <dl id="keys"><dt>W A S D</dt><dd>Yürü</dd><dt>Shift</dt><dd>Koş</dd><dt>Fare</dt><dd>Etrafına bak, eldeki nesneyi çevir</dd><dt>E veya tık</dt><dd>Kullan, al, bırak</dd><dt>Pamuk’un yanında E</dt><dd>Yanına çömel ve sev; fareyi sola kaydırdıkça elin sırtında gezinir</dd><dt>Boşluk</dt><dd>Kâğıdın arkasına bak</dd><dt>M</dt><dd>Harita</dd><dt>V</dt><dd>Kamerayı değiştir</dd><dt>Esc veya P</dt><dd>Duraklat</dd></dl>
+    <p>Yolunu kaybedersen kedi Pamuk’u izle. Seni hep sıradaki yere götürür.</p>
+    <button class="back" data-to="mMain">← Geri</button>
+  </section>
+  <section id="mCred" hidden>
+    <h2>Yapım</h2>
+    <p>Oyun motoru: Three.js. Dedenin sesi, kedi ve martı sesleri ElevenLabs ile üretildi (elevenlabs.io). Elif ile Kerem’in bedeni, saçı ve giysileri MakeHuman’ın serbest (CC0) modellerinden uyarlandı. Kalan bütün modeller, dokular, müzik ve efektler kodla üretildi. Fragmanın müziği, VSCO 2 Community Edition’ın serbest (CC0) çalgı kayıtlarıyla bestelendi. Yazı tipleri: Yeseva One, Alegreya Sans, Caveat.</p>
+    <p>Yapay zekâ yardımıyla tasarlandı.</p>
+    <button class="back" data-to="mMain">← Geri</button>
+  </section>
+</div></div>
+<div id="sec" hidden><h2>Kim oynasın?</h2><button data-k="kiz"><span>Elif</span></button><button data-k="erkek"><span>Kerem</span></button></div>
+<div id="end" hidden><div>
+  <h2>Beş tekne de evde</h2>
+  <p id="endText"></p>
+  <div id="stats"></div>
+  <nav><button id="stay">Adada kal</button><button id="again">Yeniden oyna</button></nav>
+</div></div>
+<div id="film" hidden><p id="filmT" role="status"></p><video controls playsinline preload="none" controlslist="nodownload" aria-label="Fener Adası fragmanı"></video><button class="back" id="filmX">Kapat</button></div>
+<div id="load"><h1>Fener Adası</h1><i><b id="bar"></b></i><span id="loadT">Ada uyanıyor</span></div>
+<script>
+/* açılış sorunları: sessizce beklemek yerine ne yapılacağını söyler (yükleme ekranı kalkınca etkisi kalmaz) */
+function acilmadi(t){var y=document.getElementById('loadT');if(y&&!/^Bağlantı/.test(y.textContent))y.textContent=location.protocol=='file:'&&!window.VERI?'Bilgisayarında oynamak için bu klasördeki OYNA.html dosyasına çift tıkla.':t}
+addEventListener('error',function(e){if(e.message)acilmadi(/webgl/i.test(e.message)?'Bu tarayıcı 3B görüntü açamıyor. Chrome, Edge, Firefox ya da Safari’nin güncel sürümüyle dene.':'Oyun açılamadı. Sayfayı yenile.')});
+</script>
+<script type="module" onerror="acilmadi('Bağlantı koptu. Sayfayı yenile.')">

@@ -1,0 +1,11 @@
+// "Fragmanı izle" düğmesi: doğrudan oynatma, kapanış, bozuk bağlantı, hiç açılmama
+exports.tur='canli';exports.beklenenHata=/status of 404/;
+exports.adimlar=async({p,ev,say,S,esit,bek})=>{await p.setViewportSize({width:480,height:270});const dur="(FILM.on?'açık':'kapalı')+(FILM.v.paused?' durgun':' oynuyor')+' ses '+(A.ctx?A.ctx.state:'yok')+' «'+$('filmT').textContent+'» '+(FILM.v.src.split(':')[0]||'-')+' odak '+(document.activeElement.id||document.activeElement.tagName)";
+  await bek(1500);await p.click('text=Ayarlar');await bek(500);await p.click('#mSet .back');await bek(500);
+  await p.click('#izle');await bek(3200);await say('doğrudan oynuyor',dur,'açık oynuyor ses suspended «» http odak VIDEO');const t0=await ev('time');await bek(1000);esit('ada durdu',String(t0===await ev('time')),'true');
+  await p.keyboard.press('Escape');await bek(700);await say('Esc kapattı',dur,'kapalı durgun ses running «» - odak izle');const t1=await ev('time');await bek(900);esit('ada yürüyor',String(t1!==await ev('time')),'true');
+  await p.click('#izle');await bek(1500);await ev('FILM.v.currentTime=FILM.v.duration-.6;0');await bek(2500);await say('bitince kapandı',dur,'kapalı durgun ses running «» - odak izle');
+  S.mod='butun';await p.click('#izle');await bek(2500);await say('parçasız sunucuda da oynuyor',dur,'açık oynuyor ses suspended «» http odak VIDEO');await p.click('#filmX');await bek(400);await say('Kapat düğmesi',dur,'kapalı durgun ses running «» - odak izle');
+  S.mod='kirik';S.yavas=350;await p.click('#izle');await bek(1600);await say('doğrudan açılmazsa iniyor',dur,/^açık durgun ses suspended «Fragman yükleniyor, %\d+» - /);await bek(3500);await say('inince oynuyor',dur,'açık oynuyor ses suspended «» blob odak VIDEO');await p.keyboard.press('Escape');await bek(300);
+  await p.click('#izle');await bek(1100);await p.click('#filmX');await bek(300);S.mod='parca';S.yavas=0;await p.click('#izle');await bek(2000);await say('yarıda kapat, yeniden aç',dur,'açık oynuyor ses suspended «» http odak VIDEO');await p.keyboard.press('Escape');
+  S.mod='yok';await bek(300);await p.click('#izle');await bek(1500);await say('dosya yoksa söylüyor',dur,/«Fragman açılamadı\. Bağlantını denetleyip yeniden dene\.»/);await p.click('#filmX')};

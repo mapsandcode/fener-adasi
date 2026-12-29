@@ -1,0 +1,3 @@
+// Adadaki on iki deniz camının hepsine yürüyerek ulaşılıyor mu?
+exports.adimlar=async({ev,say})=>{await ev("G.kim='kiz';0");
+  await say('deniz camları',`{G.f={read:1};apply();begin();GLASS.forEach(([x,z],i)=>{const near=Object.values(PS).flat().reduce((a,b)=>Math.hypot(a[0]-x,a[1]-z)<Math.hypot(b[0]-x,b[1]-z)?a:b);P.x=near[0];P.z=near[1];P.tower=null;P.y=ground(P.x,P.z);oyuncuKur();let n=0;keys.KeyW=1;while(Math.hypot(P.x-x,P.z-z)>1.5&&n++<500){P.yaw=Math.atan2(-(x-P.x),-(z-P.z))+(n%120>80?.9:0);tick(1/30)}keys.KeyW=0;TT.run(.2);const a=acts.find(q=>q.pos===gems[i].position);if(TT.aim(a)=='Deniz camını al'){use();TT.run(.7)}});G.glass.length+'/'+GLASS.length}`,'12/12')};
