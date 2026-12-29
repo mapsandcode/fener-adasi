@@ -43,8 +43,8 @@ const etekTik=(()=>{const q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3
    for(let tur=0;tur<3;tur++){
     for(let r=0;r<N-1;r++)for(let i=0;i<M;i++){const p=(r*M+i)*3,q=p+M*3,dx=x[q]-x[p],dy=x[q+1]-x[p+1],dz=x[q+2]-x[p+2],l=Math.hypot(dx,dy,dz)||1e-5,e=(l-ld[r*M+i])/l,wa=r?.32:0,wb=1-wa;x[p]+=dx*e*wa;x[p+1]+=dy*e*wa;x[p+2]+=dz*e*wa;x[q]-=dx*e*wb;x[q+1]-=dy*e*wb;x[q+2]-=dz*e*wb}
     for(let r=1;r<N;r++)for(let i=0;i<M;i++){const p=(r*M+i)*3,q=(r*M+(i+1)%M)*3,dx=x[q]-x[p],dy=x[q+1]-x[p+1],dz=x[q+2]-x[p+2],l=Math.hypot(dx,dy,dz)||1e-5,l0=lb[r*M+i],lx=l0*1.26,ln=l0*.62,e=l>lx?(l-lx)/l*.5:l<ln?(l-ln)/l*.35:0;if(e){x[p]+=dx*e;x[p+1]+=dy*e;x[p+2]+=dz*e;x[q]-=dx*e;x[q+1]-=dy*e;x[q+2]-=dz*e}}
-    /* bükülme direnci: uç kıvrılmaz, kırışıklık yayılır */
-    for(let r=1;r<N-1;r++)for(let i=0;i<M;i++){const k=(r*M+i)*3,u=k-M*3,d=k+M*3,sa=r>1?.10:0;for(let c=0;c<3;c++){const m=(x[u+c]+x[d+c])*.5-x[k+c];x[k+c]+=m*.20;x[d+c]-=m*.20;x[u+c]-=m*sa}}
+    /* bükülme direnci: uç kıvrılmaz, kırışıklık yayılır. Üç noktanın itmesi dengeli olmalı, yoksa etek kendi kendine döner */
+    for(let r=1;r<N-1;r++)for(let i=0;i<M;i++){const k=(r*M+i)*3,u=k-M*3,d=k+M*3;for(let c=0;c<3;c++){const m=((x[u+c]+x[d+c])*.5-x[k+c])*.4;x[k+c]+=m;x[d+c]-=m*.5;x[u+c]-=m*.5}}
     for(let r=2;r<N;r++){const g=sg[r];for(let i=0;i<M;i++){const k=(r*M+i)*3,u=(r*M+(i+M-1)%M)*3,d=(r*M+(i+1)%M)*3,mx=(x[u]+x[d])*.5+ox[i]*g-x[k],my=(x[u+1]+x[d+1])*.5-x[k+1],mz=(x[u+2]+x[d+2])*.5+oz[i]*g-x[k+2];x[k]+=mx*.14;x[k+1]+=my*.14;x[k+2]+=mz*.14}}
     for(let r=1;r<N;r++)for(let i=0;i<M;i++){const k=(r*M+i)*3,X=x[k],Y=x[k+1],Z=x[k+2],en=kp.y+(g[i*3+1]-kp.y)-bo[r]*al[i];/* uç savrulsa da yukarı uçuşmaz */if(x[k+1]>en)x[k+1]+=(en-x[k+1])*.8;carp(x,k,ox[i],oz[i],f,.015*S);if(r>1)zemin(x,k);y[k]+=(x[k]-X)*.92;y[k+1]+=(x[k+1]-Y)*.92;y[k+2]+=(x[k+2]-Z)*.92}}}
   let top=0;for(let k=0;k<n*3;k++)top+=x[k];if(!Number.isFinite(top)){x.set(g);y.set(g);E.ilk=true}/* bozulursa kendini toparlar */
