@@ -48,7 +48,7 @@ Göndermeden önce denemek için: `npm i playwright`, `npx playwright install ch
 
 - 3B kütüphanesi: [Three.js](https://threejs.org) 0.170 (MIT, metni `three/LICENSE`)
 - Yazı tipleri: Yeseva One, Alegreya Sans, Caveat (SIL Open Font License 1.1, metinleri `yazi/` içinde)
-- Elif ile Kerem’in bedeni, saçı ve giysileri: MakeHuman’ın serbest (CC0) modellerinden uyarlandı
+- Elif ile Kerem’in bedeni ve giysilerinin kalıpları: MakeHuman’ın serbest (CC0) modellerinden uyarlandı. Elif’in örgülü saçı, eteği, kumaş deseni, yakası ve süsleri bu oyun için kodla üretildi (`atolye/kisi/`)
 - Dedenin sesi, kedi ve martı sesleri: ElevenLabs ile üretildi (elevenlabs.io). Ücretsiz planla üretildikleri için ticari amaçla kullanılamaz.
 - Fragmanın müziği: VSCO 2 Community Edition’ın serbest (CC0) çalgı kayıtlarıyla bestelendi
 - Kalan modeller, dokular, müzik ve efektler kodla üretildi

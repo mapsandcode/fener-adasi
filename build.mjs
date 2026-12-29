@@ -6,7 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ADRES='https://fener-adasi.vercel.app'; // oyunun internet adresi (paylaşım resmi için)
-const PARCA=['1_head.html','2_world.js','3_build.js','3b_pamuk.js','3c_el.js','3e_kisi.js','3d_marti.js','4_game.js','4b_oyuncu.js','5_loop.js'];
+const PARCA=['1_head.html','2_world.js','3_build.js','3b_pamuk.js','3c_el.js','3e_kisi.js','3f_etek.js','3d_marti.js','4_game.js','4b_oyuncu.js','5_loop.js'];
 const K=path.dirname(fileURLToPath(import.meta.url)),oku=(f,t='utf8')=>fs.readFileSync(path.join(K,f),t),yaz=(f,s)=>{fs.writeFileSync(path.join(K,f),s);console.log(f,(s.length/1e6).toFixed(2)+' MB')};
 const degis=(s,a,b)=>{const n=s.split(a).length-1;if(n!==1)throw Error(`"${String(a).slice(0,60)}" ${n} kez bulundu, 1 kez olmalı`);return s.replace(a,()=>b)};
 const listele=d=>fs.readdirSync(path.join(K,d),{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>path.relative(K,path.join(e.parentPath??e.path,e.name)).split(path.sep).join('/')).sort();

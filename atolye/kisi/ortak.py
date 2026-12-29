@@ -40,7 +40,7 @@ def clo(f):
         if p[0]=='delete_verts':m='d';continue
         if p[0]=='weights':m='w';continue
         if p[0] in('x_scale','y_scale','z_scale'):o['sc'][p[0][0]]=(int(p[1]),int(p[2]),float(p[3]));continue
-        if p[0] in('tag','uuid','name','basemesh','z_depth','max_pole'):continue
+        if p[0] in('vertexboneweights_file','tag','uuid','name','basemesh','z_depth','max_pole'):continue
         if p[0]=='obj_file':o['obj']=p[1];continue
         if p[0]=='material':o['mat']=p[1];continue
         if m=='v' and p[0].lstrip('-').isdigit():

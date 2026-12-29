@@ -1,6 +1,6 @@
 /* ---------- Oyuncu: torun (kız ya da erkek) ---------- */
 await progress(.93,'Torunlar iskeleye iniyor');
-const KISI={};for(const k of['kiz','erkek']){const K=KISI[k]=kisiPoz.hazir(await kisiYap(k)),m=new Set();K.root.visible=false;K.root.traverse(o=>{if(o.isMesh)m.add(o.material)});K.mats=[...m].map(x=>({x,d:x.depthWrite}));scene.add(K.root)}
+const KISI={};for(const k of['kiz','erkek']){const K=KISI[k]=kisiPoz.hazir(await kisiYap(k)),m=new Set();K.root.visible=false;K.root.traverse(o=>{if(o.isMesh)m.add(o.material)});K.mats=[...m].map(x=>({x,d:x.depthWrite}));scene.add(K.root)}await ETEK.doku.hazir;
 const OY={K:KISI.kiz,yaw:Math.PI-.42,v:0,w:0,px:P.x,pz:P.z,uz:null,oku:0,fener:0,otur:0,dt:0,lt:0,kedi:false,cr:0,el:0,ry:0,ex:0,ez:0,uza:0,ren:true};
 function kisiSec(k){G.kim=k;OY.K=KISI[k];for(const q in KISI)KISI[q].root.visible=q==k;$('kim').textContent='Oyuncu: '+KISI[k].Q.ad;$('kim').hidden=false}
 function oyuncuKur(){Object.assign(OY,{yaw:P.yaw+Math.PI,v:0,w:0,px:P.x,pz:P.z,uz:null,oku:0,otur:0,cr:0});KAM.b=0;KAM.t=1;KAM.y=P.y}
@@ -40,7 +40,7 @@ function oyuncuTick(dt){const s=OY,Kk=s.K,S=Kk.L/.78,md=paused?back:mode,kul=P.t
  else if(s.el>.01&&holding){uzanma(o,holding.el||holding.pos,s.el);ty=Math.atan2(holding.pos.x-P.x,holding.pos.z-P.z)}
  s.oku=damp(s.oku,md=='inspect'?1:0,6,dt);if(s.oku>.02){o.oku=s.oku;o.fener=0;if(md=='inspect'){by=0;bp=-24}}
  const on=(md=='play'||md=='inspect'||md=='focus')&&day>.62&&!(P.tower>TAU*2.4);s.fener=damp(s.fener,on&&md!='inspect'?1:0,5,dt);if(s.fener>.02)o.fener=s.fener;
- if(md=='end'){ty=0;o.v=0;o.otur=1;o.gul=.75;by=Math.sin(time*.21)*26;bp=6+Math.sin(time*.16)*7;if(Math.sin(time*.13)>.55)bak(V(K.x,cat.position.y+.35,K.z));s.yaw=0;s.w=0}
+ if(md=='end'){ty=0;o.v=0;o.otur=1;o.orgu=1;o.gul=.75;by=Math.sin(time*.21)*26;bp=6+Math.sin(time*.16)*7;if(Math.sin(time*.13)>.55)bak(V(K.x,cat.position.y+.35,K.z));s.yaw=0;s.w=0}
  /* gövde dönüşü */
  const da=ty==null?0:wrap(ty-s.yaw);s.w=damp(s.w,clamp(da*10,-9,9),18,dt);if(ty==null)s.w=damp(s.w,0,16,dt);s.yaw=wrap(s.yaw+s.w*dt);o.w=s.v?0:s.w;
  const c=Math.cos(s.yaw),n=Math.sin(s.yaw),G0=kul?kule:ground;o.gy=(x,z)=>{const X=x*c+z*n,Z=z*c-x*n,l=s.ex*X+s.ez*Z,e=G0(P.x+X,P.z+Z)-s.ry-l;return kul?clamp(e,-.42,.42):l+(e<-.3?-.3*(1-sm(-.3,-.55,e)):Math.min(e,.34))};o.eg=s.ex*n+s.ez*c;if(kul){BAS.ry=s.ry;BAS.c=c;BAS.n=n;BAS.en=clamp(DA*Math.hypot(P.x-LX,P.z-LZ),.42,.62);/* her adımda bir basamak */o.basamak=BAS}if(md=='end')o.gy=null;
@@ -96,7 +96,7 @@ function secim(then){flash(()=>{mode='sec';SEC.t=0;SEC.u=null;SEC.then=then;SEC.
 function secilen(k){if(mode!='sec'||busy||SEC.son)return;SEC.son=k;SEC.u=k;A.good();setTimeout(()=>flash(()=>{SEC.son=null;$('sec').hidden=true;kisiSec(k);SEC.then();save()}),900)}
 for(const b of document.querySelectorAll('#sec button')){const k=b.dataset.k;b.onclick=()=>{A.start();if(!SEC.son)lock();secilen(k)};b.onpointerenter=b.onfocus=()=>{if(!SEC.son)SEC.u=k};b.onpointerleave=()=>{if(!SEC.son)SEC.u=null}}
 const SY={kiz:[-.76,74.45,.04],erkek:[.66,74.40,-.20]},secEl={};for(const b of document.querySelectorAll('#sec button'))secEl[b.dataset.k]=b;
-function secTick(dt,men){SEC.t+=dt;const tek=men&&G.kim;for(const k in KISI){secEl[k].classList.toggle('on',SEC.u==k);const Kk=KISI[k],[x,z,y]=SY[k],r=Kk.root;r.visible=!tek||k==G.kim;if(!r.visible)continue;const on=!men&&SEC.u==k,g=SEC.g[k]=damp(SEC.g[k],on?1:0,on?5:4,dt),S=Kk.L/.78,o={v:0,gul:.28+.72*g,gy:(a,b)=>0};
+function secTick(dt,men){SEC.t+=dt;const tek=men&&G.kim;for(const k in KISI){secEl[k].classList.toggle('on',SEC.u==k);const Kk=KISI[k],[x,z,y]=SY[k],r=Kk.root;r.visible=!tek||k==G.kim;if(!r.visible)continue;const on=!men&&SEC.u==k,g=SEC.g[k]=damp(SEC.g[k],on?1:0,on?5:4,dt),S=Kk.L/.78,o={v:0,orgu:1,gul:.28+.72*g,gy:(a,b)=>0};
   if(men){o.by=k=='kiz'?-12:14;o.bp=4}else{const c=V().copy(cam.position).sub(V(x,1.27+Kk.D.boy*.93,z));o.by=(Math.atan2(c.x,c.z)-y)*57.3*(on?1:.75);o.bp=Math.atan2(c.y,Math.hypot(c.x,c.z))*57.3;if(!on&&Math.sin(SEC.t*.5+(k=='kiz'?0:2))>.45){o.by=k=='kiz'?46:-46;o.bp=0}
    const h=selam(k,dt,on);if(h){const u=h.u;o.salla=h;o.sagY=7*u;o.kr=-2.2*u+Math.sin(h.f)*.5*h.A;o.kd=4*u;o.br=(k=='kiz'?6:-5)*u;o.bp-=Math.sin(Math.PI*clamp(SEC.w[k].t/.9))*4;o.gul=Math.max(o.gul,.28+.72*u);o.by*=1-u;if(!on)o.by+=(Math.atan2(c.x,c.z)-y)*57.3*u}}
   kisiPoz(Kk,dt,o);r.position.set(x,1.27,z);r.rotation.y=y;r.updateMatrixWorld(true);if(!men){const b=secEl[k],c=V(x,1.3,z).project(cam).x*.5+.5,w=innerWidth;b.firstChild.style.left=clamp(c*w-(k=='kiz'?0:w/2),70,w/2-70)+'px'}if(!men||!tek)for(const m of Kk.mats){m.x.colorWrite=true;m.x.depthWrite=m.d}}OY.son=null}
