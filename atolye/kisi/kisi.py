@@ -187,6 +187,8 @@ def kur(ad,c):
     k=np.argsort([m[1] for m in mid]);neck=L[k[-1]];hem=min(L,key=lambda l:P[l][:,1].mean()+abs(P[l][:,0].mean())*5);cuf=[l for l in L if l is not neck and l is not hem];print(ad,'kazak halkaları',[(len(l),P[l].mean(0).round(3).tolist()) for l in L])
     G=graph(P,F);dist=lambda l:dijkstra(G,indices=l,min_only=True);dn,dh=dist(neck),dist(hem);dc=np.min([dist(l) for l in cuf],0)
     arm=W[:,[IX[a+s] for s in'LR' for a in('ko','ds','on','ob','el')]].sum(1)
+    if EL_:# lastik kalçaya oturur: eğilince belden kalkmaz
+        kw_=(1-ss(.018,.125,dh))[:,None];kk_=np.zeros_like(W);kk_[:,IX['kok']]=1;W=W*(1-kw_)+kk_*kw_
     ang=np.arctan2(P[:,0],P[:,2]);n1=noise(P,.05,3);n2=noise(P,.022,5)
     dsp=.0045+n1*.0016+n2*.0007*arm
     dsp+=(.0062*np.exp(-((dh-.070)/.030)**2) if EL_ else .011*np.exp(-((dh-.092)/.034)**2))*(1+.35*np.sin(ang*9+n1*2))-.0035*(1-ss(.045,.062,dh))
