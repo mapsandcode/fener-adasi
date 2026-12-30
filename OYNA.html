@@ -816,20 +816,21 @@ const kisiPoz=(()=>{
  const UY=[[[0,-9],[.25,9],[.5,22],[.7,26],[.85,25.5],[1,23]],[[0,-21],[.127,-15],[.286,5],[.397,18],[.524,31],[.683,39],[.84,35],[1,25]],[[0,-25],[.127,-18],[.286,4],[.40,23],[.524,40],[.683,50],[.80,48],[.90,40],[1,30]]],
   DZ=[[[0,38],[.14,54],[.30,61],[.5,47],[.7,22],[.86,6],[1,4]],[[0,20],[.127,48],[.286,80],[.40,90],[.524,82],[.683,54],[.84,24],[.95,12],[1,13]],[[0,20],[.127,54],[.286,94],[.40,107],[.524,99],[.683,68],[.80,38],[.90,19],[1,14]]],
   UC=[[[0,14],[.2,10],[.45,1],[.8,-2],[1,0]],[[0,20],[.13,17],[.4,7],[.7,-2],[1,5]],[[0,20],[.13,18],[.4,9],[.7,-1],[1,6]]];
+ const dur0=()=>({t:R(0,9),ph:0,v:0,dr:0,ls:9,nb:2,bl:0,sg:[0,0],gn:0,gx:0,gy:0,hy:0,hp:0,br:[0,0,0,0,0,0],bv:[0,0,0,0,0,0],cx:0,cv:0,lv:0,bs:[{},{}],gul:.2,lx:0,lz:0,kn:0,kos:0}),bozukMu=s=>{let q=0;for(const k in s){const v=s[k];if(typeof v=='number')q+=v;else if(k=='br'||k=='bv')for(const x of v)q+=x}return!Number.isFinite(q)};
  const hazir=K=>{const{D,B,J,par}=K;K.off={};K.gq={};K.gp={};K.bd={};K.hf={};for(const k in B){K.gq[k]=Q();K.gp[k]=V();K.off[k]=par[k]?J[k].clone().sub(J[par[k]]):J[k].clone()}
   for(const s of'LR'){const kol=J['on'+s].clone().sub(J['ko'+s]),on=J['el'+s].clone().sub(J['on'+s]),h=kol.clone().cross(on).normalize();for(const[k,d,x]of[['ko',kol,h],['on',on,h],['ba',J['al'+s].clone().sub(J['ba'+s]),X],['al',J['ay'+s].clone().sub(J['al'+s]),X]])K.bd[k+s]={d,l:d.length(),q:bas(d,x,Q()).invert()};
    const e=D.elM,m=s=='L'?-1:1,z=V(m*e[2],e[5],e[8]),y=V(m*e[1],e[4],e[7]);K.hf[s]=cer(z,y,Q()).invert();
    K['p'+s]=[1,2,3,4,5].map(i=>{const a=EL.fing[i-1].ax,e=D.elM,v=V(e[0]*a.x+e[1]*a.y+e[2]*a.z,e[3]*a.x+e[4]*a.y+e[5]*a.z,e[6]*a.x+e[7]*a.y+e[8]*a.z);if(s=='L'){v.y*=-1;v.z*=-1}return{ax:v,b:[1,2,3].map(j=>B[`p${i}${j}${s}`])}})}
   {const p=K.me.ayak.geometry.attributes.position,a=[0,0],b=[0,0];let h=9,t=-9;for(let i=0;i<p.count;i++)if(p.getX(i)>0){h=Math.min(h,p.getZ(i));t=Math.max(t,p.getZ(i))}for(let i=0;i<p.count;i++)if(p.getX(i)>0){if(p.getZ(i)<h+.03){a[0]+=p.getX(i);a[1]++}if(p.getZ(i)>t-.03){b[0]+=p.getX(i);b[1]++}}K.ayY=Math.atan2(b[0]/b[1]-a[0]/a[1],t-h-.03);K.tb=t-J.ayL.z;K.hb=J.ayL.z-h}
   K.L=K.bd.baL.l+K.bd.alL.l;K.ah=J.ayL.y;K.zb=J.paL.z-J.ayL.z;K.hw=J.baL.x;
-  if(K.D.etek)etekYap(K);K.s={t:R(0,9),ph:0,v:0,dr:0,ls:9,nb:2,bl:0,sg:[0,0],gn:0,gx:0,gy:0,hy:0,hp:0,br:[0,0,0,0,0,0],bv:[0,0,0,0,0,0],cx:0,cv:0,lv:0,bs:[{},{}],gul:.2,lx:0,lz:0,kn:0,kos:0};return K};
+  if(K.D.etek)etekYap(K);K.s=dur0();return K};
  const kol=()=>({W:V(),F:Q(),P:V(),c:.28,pr:null,pk:0}),A={L:kol(),R:kol()},T={L:V(),R:V()},pole=V(),t1=V(),t2=V(),t3=V();
- return Object.assign((K,dt,o)=>{dt=Math.min(dt,.05);const s=K.s,{B,J,off,gq,gp,bd,par}=K;s.t+=dt;const t=s.t,LL=K.L;
+ return Object.assign((K,dt,o)=>{dt=Math.min(dt,.05);if(bozukMu(K.s))K.s=dur0();/* hesap bir kez bozulursa sonraki karede toparlanır */const s=K.s,{B,J,off,gq,gp,bd,par}=K;s.t+=dt;const t=s.t,LL=K.L;
   const place=k=>gp[k].copy(off[k]).applyQuaternion(gq[par[k]]).add(gp[par[k]]),put=k=>B[k].quaternion.copy(q1.copy(gq[par[k]]).invert().multiply(gq[k]));
   /* ---- adım ---- */
   const v=Math.max(0,o.v||0),tv=Math.max(v,Math.min(.95,Math.abs(o.w||0)*.30)),a=sm(0,1.15,tv),r=sm(0,1,s.kos=damp(s.kos,tv>(s.kos>.5?2.2:2.55)-(o.basamak?.75:0)?1:0,8,dt)),sp=sm(3,5,tv),kL=Math.sqrt(.86/(LL+.07));/* ya yürür ya koşar; ikisi arasında kalmaz */
   const eg=clamp(o.eg||0,-.7,.7),dk=sm(.08,.55,Math.abs(eg));/* dik yerde kısa ve sık adım */
-  const f=(1+(mix(.20,.34,r)+(eg<0?.40:0))*dk)*(o.basamak?tv/2/o.basamak.en:mix((.62+.335*tv)*kL,mix(1.36,1.55,sp)*kL,r)),d=mix(.645-.03*tv,mix(.36,.275,sp),r),tr=tv*d/f,zf=tr*mix(.42,.37,r);const p0=s.ph;s.ph=fr(s.ph+f*dt*sm(.02,.25,tv));const ph=s.ph,cy=Math.cos(ph*TAU);
+  const f=(1+(mix(.20,.34,r)+(eg<0?.40:0))*dk)*(o.basamak?Math.max(tv,.35)/2/o.basamak.en/* dururken ayaklar toplanır, sıfıra bölünmez */:mix((.62+.335*tv)*kL,mix(1.36,1.55,sp)*kL,r)),d=mix(.645-.03*tv,mix(.36,.275,sp),r),tr=tv*d/f,zf=tr*mix(.42,.37,r);const p0=s.ph;s.ph=fr(s.ph+f*dt*sm(.02,.25,tv));const ph=s.ph,cy=Math.cos(ph*TAU);
   if(tv>.25)for(const[i,x]of[[0,0],[1,.5]])if(fr(ph-x)<fr(p0-x)-.5)o.adim?.(i,tv);
   const dz=sm(0,1,o.diz||0),ot=sm(0,1,o.otur||0),yer=(1-dz)*(1-ot);
   const th={},ps={},st={},ty={};

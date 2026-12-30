@@ -28,7 +28,7 @@ async function biri(ad,ekran){const D=require(path.join(__dirname,ad+'.js')),S={
   else{const vp={dik:{width:390,height:780},yatik:{width:780,height:360}}[ekran],b=await chromium.launch({args:GL}),p=await b.newPage({viewport:vp||{width:1120,height:640},hasTouch:!!vp,isMobile:!!vp});
     p.on('pageerror',e=>{kotu++;console.log('✗ sayfa hatası',e.stack.slice(0,500))});p.on('console',m=>{if(m.type()==='error'&&!/GPU stall|swiftshader/i.test(m.text())&&!(D.beklenenHata&&D.beklenenHata.test(m.text()))){kotu++;console.log('✗ konsol',m.text().slice(0,300))}});
     await p.route(/^https:/,r=>{kotu++;console.log('✗ dış istek',r.request().url());return r.abort()});
-    await p.goto(kok);await p.waitForFunction('window.T',{timeout:120000});
+    await p.goto(kok);await p.waitForFunction('window.T',null,{timeout:120000});
     const ev=c=>p.evaluate(c=>{const r=T.ev(c);return r instanceof Promise?r.then(()=>0):r},c),say=async(n,c,b)=>esit(n,await ev(c),b);
     if(!canli){await p.setViewportSize({width:320,height:200});await ev(require('./yardim.js'))}
     try{await D.adimlar({p,ev,say,S,esit,ekran,bek:ms=>p.waitForTimeout(ms)})}catch(e){kotu++;console.log('✗ adım',e.message.slice(0,700))}await b.close()}
