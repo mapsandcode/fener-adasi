@@ -1524,7 +1524,7 @@ const FILM={on:false,no:0,z:0,yedek:false,u:null,ab:null,v:$('film').querySelect
  bos(){this.v.pause();this.v.removeAttribute('src');this.v.load();if(this.u)URL.revokeObjectURL(this.u);this.u=null},
  /* video doğrudan açılmazsa bütünü indirilip öyle oynatılır */
  async indir(no){const hata=()=>{if(no!=this.no)return;this.yaz('Fragman açılamadı. Bağlantını denetleyip yeniden dene.');$('filmX').focus()};clearTimeout(this.z);if(this.yedek)return hata();this.yedek=true;this.bos();
-  try{const r=await fetch('fragman.mp4',{signal:(this.ab=new AbortController()).signal});if(!r.ok)throw r.status;const n=+r.headers.get('content-length')||29851807,o=[],R=r.body.getReader();let k=0;for(;;){const{done,value}=await R.read();if(done)break;o.push(value);k+=value.length;if(no==this.no)this.yaz('Fragman yükleniyor, %'+Math.min(99,Math.round(k/n*100)))}
+  try{const r=await fetch('fragman.mp4',{signal:(this.ab=new AbortController()).signal});if(!r.ok)throw r.status;const n=+r.headers.get('content-length')||29825596,o=[],R=r.body.getReader();let k=0;for(;;){const{done,value}=await R.read();if(done)break;o.push(value);k+=value.length;if(no==this.no)this.yaz('Fragman yükleniyor, %'+Math.min(99,Math.round(k/n*100)))}
    if(no!=this.no)return;this.v.src=this.u=URL.createObjectURL(new Blob(o,{type:'video/mp4'}));this.oyna(no)}catch{hata()}},
  kapat(){if(!this.on)return;this.on=false;this.no++;clearTimeout(this.z);this.ab?.abort();this.bos();$('film').hidden=true;$('menu').inert=false;A.ctx?.resume();$('izle').focus({preventScroll:true})}};
 FILM.v.onplaying=()=>FILM.yaz('');FILM.v.onerror=()=>{if(FILM.on)FILM.indir(FILM.no)};FILM.v.onended=$('filmX').onclick=()=>FILM.kapat();$('izle').onclick=()=>FILM.ac();

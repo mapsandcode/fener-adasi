@@ -2,6 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const KOK='./',T3='node_modules/three/';
 const ana=require.main===module,mod=ana?process.argv[2]||'on':'on',CEKIM=ana?require(path.resolve(process.env.CEKIM||__dirname+'/cekimler.js')):{},ist=process.argv[3]&&process.argv[3]!='hepsi'?process.argv[3].split(','):Object.keys(CEKIM);
+const TUR={'.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.jpg':'image/jpeg','.png':'image/png'};
 const FPS=30,on=mod=='on',W=on?960:1920,H=on?408:816;
 const HTML=()=>{let h=fs.readFileSync(KOK+'index.html','utf8');const de=(a,b)=>{const n=h.split(a).length-1;if(n!=1)throw Error(n+'x '+a.slice(0,70));h=h.replace(a,()=>b)};
  de('/* oyun başlasın */',';window.T={ev:c=>eval(c)};renderer.setAnimationLoop(null);');de('renderer.setAnimationLoop(()=>tick(clock.getDelta()));','');
@@ -11,9 +12,9 @@ const HTML=()=>{let h=fs.readFileSync(KOK+'index.html','utf8');const de=(a,b)=>{
 const HAZIR=fs.readFileSync(__dirname+'/sahne.js','utf8');
 async function sayfa(b){const p=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|swiftshader|Failed to load/i.test(m.text()))console.log('LOG',m.text().slice(0,500))});let hz=0;p.on('pageerror',e=>{console.log('ERR',e.stack.slice(0,700));if(!hz)process.exit(1)});
  await p.addInitScript(()=>{let s=20261225;Math.random=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}});
- await p.route('**/*',r=>{const u=r.request().url();if(u=='http://t.local/')return r.fulfill({contentType:'text/html',body:HTML()});if(u.startsWith('http://t.local/')){const f=KOK+decodeURIComponent(u.slice(15));return fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})}
+ await p.route('**/*',r=>{const u=r.request().url();if(u=='http://t.local/')return r.fulfill({contentType:'text/html',body:HTML()});if(u.startsWith('http://t.local/')){const f=KOK+decodeURIComponent(u.slice(15));return fs.existsSync(f)?r.fulfill({contentType:TUR[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})}
   const m=u.match(/three@0\.170\.0\/(.*)$/);if(m)return r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(T3+m[1])});if(/fonts\.googleapis/.test(u))return r.fulfill({contentType:'text/css',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(__dirname+'/font/a.css')});if(/fonts\.gstatic/.test(u)){const f=__dirname+'/font/'+path.basename(u);return fs.existsSync(f)?r.fulfill({contentType:'font/woff2',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(f)}):r.abort()}return r.abort()});
- await p.goto('http://t.local/');await p.waitForFunction('window.T',{timeout:240000});hz=1;return p}
+ await p.goto('http://t.local/');await p.waitForFunction('window.T',null,{timeout:240000});hz=1;return p}
 const ac=()=>chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});module.exports={sayfa,HAZIR,ac};
 if(require.main===module)(async()=>{const b=await ac();
 for(const id of ist){const c=CEKIM[id];if(!c){console.log('yok',id);continue}
